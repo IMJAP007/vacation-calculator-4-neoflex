@@ -15,6 +15,7 @@ public class VacationCalcularorController {
     @GetMapping
     public Response calculateSimple(@RequestBody Request request){
         double pay = (request.getSalary() / (12*29.3)) * request.getVacationDays();
+        pay = Math.round(pay * 100.0) / 100.0;
         Response response = new Response();
         response.setPay(pay);
         
