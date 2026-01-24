@@ -1,5 +1,6 @@
 package ru.neolfex.vacationCalculator.controller;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -29,12 +30,40 @@ public class VacationCalcularorController {
     @GetMapping
     public Response calculateSimple(@RequestBody Request request){
         List<LocalDate> holidays = getVacationDays();
+        int workingDaysCount = 0;
+        int totalWorkingDays;
 
-        double pay = (request.getSalary() / (12*29.3)) * request.getVacationDays();
+        if (request.getVacationStart() != null && request.getVacationEnd() != null) {
+            
+            LocalDate dateIterator = request.getVacationStart();
+            while (dateIterator.isBefore(request.getVacationEnd().plusDays(1))) {
+                if (isWorkingDay(dateIterator, holidays)) {
+                    workingDaysCount++;
+                }
+                dateIterator = dateIterator.plusDays(1);
+            }
+
+            totalWorkingDays = workingDaysCount;
+        }
+        else {
+            totalWorkingDays = request.getVacationDays();
+        }
+
+        double pay = (request.getSalary() / (12*29.3)) * totalWorkingDays;
         pay = Math.round(pay * 100.0) / 100.0;
         Response response = new Response();
+        
         response.setPay(pay);
         
         return response;
+    }
+
+    private boolean isWorkingDay(LocalDate date, List<LocalDate> holydays){
+        DayOfWeek dayOfWeek = date.getDayOfWeek();
+
+        if (dayOfWeek == DayOfWeek.SATURDAY || dayOfWeek == DayOfWeek.SUNDAY || holydays.contains(date)) {
+            return false;
+        }
+        else return true;
     }
 }
